@@ -1,0 +1,9 @@
+# build output
+build/bin
+*.exe
+dist/
+
+# dependencies / generated
+node_modules
+frontend/dist
+frontend/package.json.md5

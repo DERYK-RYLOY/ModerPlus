@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Moder Plus</title>
+    <link rel="stylesheet" href="./src/style.css"/>
+</head>
+<body>
+<div id="app">
+    <header class="mp-header">
+        <img class="mp-logo-img" src="./src/assets/logo.png" alt="Moder Plus"/>
+        <h1>MODER PLUS</h1>
+        <p class="mp-sub">AI Agent Workstation</p>
+    </header>
+
+    <div class="mp-statusbar">
+        <div class="mp-stat"><span class="mp-dot" id="mcpDot"></span><span>MCP</span><strong id="mcpStateText">OFF</strong></div>
+        <div class="mp-stat"><span>CALLS</span><strong id="mcpCalls">0</strong></div>
+        <div class="mp-spacer"></div>
+        <div class="mp-stat"><span>v</span><strong id="appVersion">0.2.0</strong></div>
+    </div>
+
+    <section class="mp-card">
+        <div class="mp-row"><span class="mp-key">ENDPOINT</span><span id="mcpEndpoint" class="mp-value mp-mono">-</span></div>
+        <div class="mp-actions">
+            <button type="button" class="mp-btn mp-btn-green" id="btnStartMCP">START</button>
+            <button type="button" class="mp-btn mp-btn-red" id="btnStopMCP">STOP</button>
+            <button type="button" class="mp-btn mp-btn-ghost" id="btnRefreshActivity">REFRESH</button>
+        </div>
+    </section>
+
+    <section class="mp-card">
+        <h2>Activity</h2>
+        <div id="activityFeed" class="mp-log"><div class="mp-empty">no activity</div></div>
+    </section>
+
+    <footer class="mp-footer">MODER PLUS // AI-DRIVEN PE MODIFICATION</footer>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

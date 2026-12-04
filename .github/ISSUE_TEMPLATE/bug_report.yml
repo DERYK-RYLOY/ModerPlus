@@ -1,0 +1,30 @@
+name: Bug report
+description: Report a problem with ModerPlus
+title: "[bug] "
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: { label: ModerPlus version, placeholder: "v1.0.0 / commit sha" }
+    validations: { required: true }
+  - type: input
+    id: os
+    attributes: { label: Windows version, placeholder: "Windows 11 23H2" }
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes: { label: Steps to reproduce, placeholder: "1. ... 2. ... 3. ..." }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Expected vs actual }
+  - type: textarea
+    id: logs
+    attributes: { label: Logs / output, render: shell }
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: I am only targeting binaries I own or am authorized to modify.
+          required: true

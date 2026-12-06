@@ -68,7 +68,17 @@ jobs:
         run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\make-installer-assets.ps1 -Root .
 
       - name: Build installer and portable executable
-        run: wails build -nsis
+        shell: pwsh
+        run: |
+          $nsisDir = Join-Path ${env:ProgramFiles(x86)} 'NSIS'
+          if (Test-Path -LiteralPath $nsisDir) { $env:Path = "$nsisDir;$env:Path" }
+          if (-not (Get-Command makensis.exe -ErrorAction SilentlyContinue)) {
+            throw 'makensis.exe not found; the NSIS install did not land on PATH.'
+          }
+          wails build -nsis
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $installer = @(Get-ChildItem -LiteralPath build\bin -Filter '*-installer.exe' -File)
+          if ($installer.Count -ne 1) { throw 'wails build -nsis did not produce exactly one installer.' }
 
       - name: Package portable zip and checksums
         shell: pwsh

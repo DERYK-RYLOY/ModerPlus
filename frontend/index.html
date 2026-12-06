@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>ModerPlus</title>
+    <link rel="stylesheet" href="./src/style.css"/>
+</head>
+<body>
+<div id="app">
+    <aside class="rail">
+        <div class="brand">
+            <img class="brand-logo" src="./src/assets/logo.png" alt="Moder Plus"/>
+            <div class="brand-text">
+                <strong>MODER PLUS</strong>
+                <span>PE WORKBENCH</span>
+            </div>
+        </div>
+
+        <nav id="nav" class="nav" aria-label="Primary">
+            <button type="button" class="nav-item active" data-page="overview"><span class="nav-glyph">◈</span>Overview</button>
+            <button type="button" class="nav-item" data-page="target"><span class="nav-glyph">▤</span>Target</button>
+            <button type="button" class="nav-item" data-page="inspect"><span class="nav-glyph">⌕</span>Inspect</button>
+            <button type="button" class="nav-item" data-page="patch"><span class="nav-glyph">⌁</span>Patch Lab</button>
+            <button type="button" class="nav-item" data-page="presets"><span class="nav-glyph">✦</span>Presets</button>
+            <button type="button" class="nav-item" data-page="mcp"><span class="nav-glyph">⇄</span>MCP Bridge</button>
+            <button type="button" class="nav-item" data-page="activity"><span class="nav-glyph">≣</span>Activity</button>
+        </nav>
+
+        <div class="rail-foot">
+            <div class="rail-meta"><span>ENGINE</span><strong id="railVersion">v0.3.0</strong></div>
+            <div class="rail-meta"><span>TARGET</span><strong id="railTarget">none</strong></div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="crumb">
+                <span class="crumb-root">MODER PLUS</span>
+                <span class="crumb-sep">/</span>
+                <span class="crumb-page" id="pageName">OVERVIEW</span>
+            </div>
+            <div class="topbar-status">
+                <button type="button" class="pill pill-target" id="targetPill" title="Open target">NO TARGET</button>
+                <button type="button" class="pill pill-mcp" id="mcpPill" title="Go to MCP bridge">MCP OFF</button>
+                <button type="button" class="pill pill-open" id="btnOpenTop">OPEN PE</button>
+            </div>
+        </header>
+
+        <div class="viewport">
+            <!-- Overview -->
+            <section class="page active" id="page-overview">
+                <div class="page-head">
+                    <div>
+                        <h1>Workbench overview</h1>
+                        <p>Inspect, patch and ship Windows binaries — with an embedded MCP bridge for AI harnesses.</p>
+                    </div>
+                    <button type="button" class="btn btn-accent" id="btnOpenOverview">OPEN TARGET</button>
+                </div>
+
+                <div class="target-drop" id="targetDrop">
+                    <div class="target-drop-inner">
+                        <span class="drop-glyph">⌬</span>
+                        <strong id="dropTitle">No target loaded</strong>
+                        <span id="dropSub">Drop a PE file here, or pick one from disk.</span>
+                    </div>
+                    <button type="button" class="btn btn-ghost" id="btnBrowseDrop">BROWSE</button>
+                </div>
+
+                <div class="stat-grid">
+                    <div class="stat-card"><span class="stat-label">ENGINE</span><strong class="stat-value" id="statVersion">—</strong><span class="stat-sub">build channel</span></div>
+                    <div class="stat-card"><span class="stat-label">MCP TOOLS</span><strong class="stat-value" id="statTools">—</strong><span class="stat-sub">exposed operations</span></div>
+                    <div class="stat-card"><span class="stat-label">PRESETS</span><strong class="stat-value" id="statPresets">—</strong><span class="stat-sub">reversible recipes</span></div>
+                    <div class="stat-card"><span class="stat-label">CALLS</span><strong class="stat-value" id="statCalls">—</strong><span class="stat-sub">bridge requests</span></div>
+                </div>
+
+                <div class="split">
+                    <div class="panel">
+                        <div class="panel-head"><h2>Recent targets</h2><button type="button" class="link-btn" id="btnForgetRecent">CLEAR</button></div>
+                        <div class="list" id="recentList"><div class="empty">Nothing loaded yet.</div></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head"><h2>Latest activity</h2><button type="button" class="link-btn" data-goto="activity">VIEW ALL</button></div>
+                        <div class="list" id="overviewActivity"><div class="empty">No activity yet.</div></div>
+                    </div>
+                </div>
+
+                <div class="split">
+                    <div class="panel">
+                        <div class="panel-head"><h2>Quick actions</h2></div>
+                        <div class="action-grid">
+                            <button type="button" class="action" data-goto="inspect"><strong>Inspect strings</strong><span>Scan ASCII / UTF-16 markers</span></button>
+                            <button type="button" class="action" data-goto="patch"><strong>Patch bytes</strong><span>Offsets, RVA maps, previews</span></button>
+                            <button type="button" class="action" data-goto="presets"><strong>Run a preset</strong><span>Reversible, gated recipes</span></button>
+                            <button type="button" class="action" data-goto="mcp"><strong>Connect a harness</strong><span>MCP endpoint + snippets</span></button>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head"><h2>Runtime</h2></div>
+                        <div class="kv" id="runtimeKV">
+                            <div class="kv-row"><span>Backups</span><code id="runtimeBackups">—</code></div>
+                            <div class="kv-row"><span>Audit log</span><code id="runtimeAudit">—</code></div>
+                            <div class="kv-row"><span>Endpoint</span><code id="runtimeEndpoint">—</code></div>
+                        </div>
+                        <div class="panel-actions">
+                            <button type="button" class="btn btn-ghost" id="btnOpenBackups">OPEN BACKUPS</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Target -->
+            <section class="page" id="page-target">
+                <div class="page-head">
+                    <div>
+                        <h1>Target fingerprint</h1>
+                        <p>Metadata, section map, data directories and import surface of the loaded binary.</p>
+                    </div>
+                    <button type="button" class="btn btn-ghost" id="btnReloadTarget">RELOAD</button>
+                </div>
+                <div id="targetEmpty" class="empty-state">
+                    <span class="empty-glyph">▤</span>
+                    <strong>No binary loaded</strong>
+                    <span>Open a PE file to populate the workbench.</span>
+                    <button type="button" class="btn btn-accent" id="btnOpenTargetPage">OPEN TARGET</button>
+                </div>
+                <div id="targetBody" class="hidden">
+                    <div class="panel">
+                        <div class="panel-head"><h2 id="targetFile">—</h2><span class="badge" id="targetArch">—</span></div>
+                        <div class="kv kv-wide">
+                            <div class="kv-row"><span>SHA-256</span><code id="targetSha">—</code></div>
+                            <div class="kv-row"><span>Size</span><code id="targetSize">—</code></div>
+                            <div class="kv-row"><span>Subsystem</span><code id="targetSubsystem">—</code></div>
+                            <div class="kv-row"><span>Entry RVA</span><code id="targetEntry">—</code></div>
+                            <div class="kv-row"><span>Image base</span><code id="targetBase">—</code></div>
+                            <div class="kv-row"><span>Managed</span><code id="targetManaged">—</code></div>
+                        </div>
+                        <div class="panel-actions">
+                            <button type="button" class="btn btn-ghost" id="btnRevealTarget">REVEAL IN EXPLORER</button>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head"><h2>Sections</h2><span class="panel-note" id="sectionCount">—</span></div>
+                        <div class="table-wrap"><table class="data-table" id="sectionsTable"><thead><tr><th>Name</th><th>VA</th><th>V.Size</th><th>Raw</th><th>Raw.Size</th><th>Flags</th></tr></thead><tbody></tbody></table></div>
+                    </div>
+
+                    <div class="split">
+                        <div class="panel">
+                            <div class="panel-head"><h2>Data directories</h2></div>
+                            <div class="list" id="directoryList"><div class="empty">—</div></div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-head"><h2>Imports</h2><span class="panel-note" id="importCount">—</span></div>
+                            <div class="list list-scroll" id="importList"><div class="empty">—</div></div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head"><h2>Exports</h2><span class="panel-note" id="exportCount">—</span></div>
+                        <div class="list list-scroll" id="exportList"><div class="empty">—</div></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Inspect -->
+            <section class="page" id="page-inspect">
+                <div class="page-head">
+                    <div>
+                        <h1>Inspection lab</h1>
+                        <p>Search strings and signatures, decode instructions, and locate padding suitable for new code.</p>
+                    </div>
+                </div>
+                <div class="toolbar-tabs" id="inspectTabs">
+                    <button type="button" class="tab active" data-inspect="strings">Strings</button>
+                    <button type="button" class="tab" data-inspect="pattern">Signatures</button>
+                    <button type="button" class="tab" data-inspect="disasm">Disassembly</button>
+                    <button type="button" class="tab" data-inspect="caves">Code caves</button>
+                </div>
+
+                <div class="panel inspect-panel active" id="inspect-strings">
+                    <form class="form-row" id="formString">
+                        <input class="input grow" id="inputString" placeholder="Search text, e.g. trial expired" autocomplete="off"/>
+                        <button type="submit" class="btn btn-accent">SCAN</button>
+                    </form>
+                    <div class="result-meta" id="stringMeta"></div>
+                    <div class="list list-scroll" id="stringResults"><div class="empty">Search across ASCII and UTF-16LE.</div></div>
+                </div>
+
+                <div class="panel inspect-panel" id="inspect-pattern">
+                    <form class="form-row" id="formPattern">
+                        <input class="input grow mono" id="inputPattern" placeholder="48 8B ?? ?? 89  attribute wildcards with ??" autocomplete="off"/>
+                        <button type="submit" class="btn btn-accent">SCAN</button>
+                    </form>
+                    <div class="result-meta" id="patternMeta"></div>
+                    <div class="list list-scroll" id="patternResults"><div class="empty">Wildcard byte signatures, e.g. 90 90 ?? 48.</div></div>
+                </div>
+
+                <div class="panel inspect-panel" id="inspect-disasm">
+                    <form class="form-row" id="formDisasm">
+                        <input class="input mono" id="inputDisasmOffset" placeholder="0x1000"/>
+                        <input class="input narrow" id="inputDisasmCount" type="number" min="1" max="256" value="24"/>
+                        <button type="submit" class="btn btn-accent">DECODE</button>
+                    </form>
+                    <div class="list list-scroll" id="disasmResults"><div class="empty">Decode instructions at a file offset.</div></div>
+                </div>
+
+                <div class="panel inspect-panel" id="inspect-caves">
+                    <form class="form-row" id="formCaves">
+                        <input class="input narrow" id="inputCaveMin" type="number" min="1" value="64"/>
+                        <button type="submit" class="btn btn-accent">FIND CAVES</button>
+                    </form>
+                    <div class="result-meta" id="caveMeta"></div>
+                    <div class="list list-scroll" id="caveResults"><div class="empty">Locate zero-filled padding runs.</div></div>
+                </div>
+            </section>
+
+            <!-- Patch -->
+            <section class="page" id="page-patch">
+                <div class="page-head">
+                    <div>
+                        <h1>Patch lab</h1>
+                        <p>Preview and apply byte patches. Every write snapshots a restore point and keeps a persistent backup.</p>
+                    </div>
+                    <div class="head-actions">
+                        <button type="button" class="btn btn-ghost" id="btnUndo">UNDO LAST</button>
+                        <button type="button" class="btn btn-danger" id="btnRollback">FULL ROLLBACK</button>
+                    </div>
+                </div>
+
+                <div class="split">
+                    <div class="panel">
+                        <div class="panel-head"><h2>Single patch</h2><div class="segmented">
+                            <button type="button" class="seg active" id="segOffset">FILE OFFSET</button>
+                            <button type="button" class="seg" id="segRva">RVA</button>
+                        </div></div>
+                        <form id="formPatch" class="form-stack">
+                            <label class="field"><span>Target</span><code class="field-target" id="patchTarget">no target</code></label>
+                            <label class="field"><span>Offset / RVA</span><input class="input mono" id="patchOffset" value="0x1000" autocomplete="off"/></label>
+                            <label class="field"><span>New bytes</span><input class="input mono" id="patchBytes" placeholder="90 90 90" autocomplete="off"/></label>
+                            <label class="field"><span>Expect bytes (optional)</span><input class="input mono" id="patchExpect" placeholder="gate the write to current content" autocomplete="off"/></label>
+                            <div class="form-row">
+                                <button type="button" class="btn btn-ghost" id="btnPreviewPatch">PREVIEW</button>
+                                <button type="submit" class="btn btn-accent">APPLY PATCH</button>
+                            </div>
+                        </form>
+                        <div class="preview-strip hidden" id="patchPreview">
+                            <span>ORIGINAL</span><code id="previewOriginal">—</code>
+                            <span>NEW</span><code id="previewNew">—</code>
+                        </div>
+                        <div class="result-box hidden" id="patchResult"></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head"><h2>Restore points</h2><button type="button" class="link-btn" id="btnRefreshHistory">REFRESH</button></div>
+                        <div class="list list-scroll" id="historyList"><div class="empty">No snapshots recorded for this target.</div></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head"><h2>Common transforms</h2><span class="panel-note">quick, reversible edits</span></div>
+                    <div class="action-grid">
+                        <button type="button" class="action" data-transform="nop"><strong>NOP call</strong><span>Blank a 5-byte CALL site</span></button>
+                        <button type="button" class="action" data-transform="branch"><strong>Invert branch</strong><span>Flip 74 ↔ 75, 0F 84 ↔ 0F 85</span></button>
+                        <button type="button" class="action" data-transform="ret1"><strong>Force return true</strong><span>B0 01 C3 at offset</span></button>
+                        <button type="button" class="action" data-transform="ret0"><strong>Force return false</strong><span>31 C0 C3 at offset</span></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Presets -->
+            <section class="page" id="page-presets">
+                <div class="page-head">
+                    <div>
+                        <h1>Preset recipes</h1>
+                        <p>Fingerprint-gated, reversible plans. Scan first; apply only after reviewing findings.</p>
+                    </div>
+                    <button type="button" class="btn btn-ghost" id="btnGateScan">SCAN GATES</button>
+                </div>
+                <div class="panel hidden" id="gatePanel">
+                    <div class="panel-head"><h2>Gate findings</h2><span class="panel-note" id="gateNote"></span></div>
+                    <div class="list list-scroll" id="gateList"></div>
+                </div>
+                <div class="preset-grid" id="presetGrid"><div class="empty">Loading presets…</div></div>
+            </section>
+
+            <!-- MCP -->
+            <section class="page" id="page-mcp">
+                <div class="page-head">
+                    <div>
+                        <h1>MCP bridge</h1>
+                        <p>Expose the engine to OpenCode, Claude and any MCP-capable harness over localhost.</p>
+                    </div>
+                    <div class="head-actions">
+                        <button type="button" class="btn btn-accent" id="btnMcpStart">START</button>
+                        <button type="button" class="btn btn-danger" id="btnMcpStop">STOP</button>
+                    </div>
+                </div>
+
+                <div class="split">
+                    <div class="panel">
+                        <div class="panel-head"><h2>Server</h2><span class="badge" id="mcpBadge">OFF</span></div>
+                        <div class="kv">
+                            <div class="kv-row"><span>Endpoint</span><code id="mcpEndpoint">—</code></div>
+                            <div class="kv-row"><span>Port</span><input class="input mono narrow" id="mcpPort" type="number" value="7788"/></div>
+                            <div class="kv-row"><span>Calls served</span><code id="mcpCalls">0</code></div>
+                            <div class="kv-row"><span>Transport</span><code>HTTP · JSON-RPC 2.0</code></div>
+                        </div>
+                        <div class="panel-actions">
+                            <button type="button" class="btn btn-ghost" id="btnCopyEndpoint">COPY ENDPOINT</button>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head"><h2>Harness config</h2><div class="segmented">
+                            <button type="button" class="seg active" id="segOpenCode">OPENCODE</button>
+                            <button type="button" class="seg" id="segClaude">CLAUDE</button>
+                        </div></div>
+                        <pre class="code-block" id="mcpConfig">—</pre>
+                        <div class="panel-actions"><button type="button" class="btn btn-ghost" id="btnCopyConfig">COPY CONFIG</button></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head"><h2>Tool catalogue</h2><span class="panel-note" id="toolCount">—</span></div>
+                    <div class="tool-grid" id="toolGrid"><div class="empty">Start the bridge to inspect tools.</div></div>
+                </div>
+            </section>
+
+            <!-- Activity -->
+            <section class="page" id="page-activity">
+                <div class="page-head">
+                    <div>
+                        <h1>Audit trail</h1>
+                        <p>Every engine and bridge operation, newest first. Persisted under the app data directory.</p>
+                    </div>
+                    <button type="button" class="btn btn-ghost" id="btnRefreshActivity">REFRESH</button>
+                </div>
+                <div class="toolbar-tabs" id="activityFilters">
+                    <button type="button" class="tab active" data-source="all">All</button>
+                    <button type="button" class="tab" data-source="ui">UI</button>
+                    <button type="button" class="tab" data-source="agent">Agent</button>
+                    <button type="button" class="tab" data-source="system">System</button>
+                </div>
+                <div class="panel">
+                    <div class="table-wrap"><table class="data-table" id="activityTable"><thead><tr><th>Time</th><th>Source</th><th>Operation</th><th>Detail</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<div class="modal hidden" id="confirmModal">
+    <div class="modal-card">
+        <h3 id="confirmTitle">Confirm</h3>
+        <p id="confirmBody"></p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="confirmCancel">CANCEL</button>
+            <button type="button" class="btn btn-accent" id="confirmOk">CONFIRM</button>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

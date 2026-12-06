@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://deryk-ryloy.github.io/ModerPlus/sitemap.xml

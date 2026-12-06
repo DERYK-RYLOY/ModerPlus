@@ -1,0 +1,124 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (for example v0.3.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Test, build, package and publish
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Wails CLI v2.17.1
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
+
+      - name: Build frontend for go:embed
+        working-directory: frontend
+        run: npm ci && npm run build
+
+      - name: Check formatting
+        shell: pwsh
+        run: |
+          $unformatted = gofmt -l .
+          if ($unformatted) {
+            Write-Error "Unformatted Go files:`n$unformatted"
+            exit 1
+          }
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test
+        run: go test ./...
+
+      - name: Install NSIS
+        run: choco install nsis -y
+
+      - name: Generate branded installer assets
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\make-installer-assets.ps1 -Root .
+
+      - name: Build installer and portable executable
+        run: wails build -nsis
+
+      - name: Package portable zip and checksums
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\package.ps1 -Root .
+
+      - name: Verify release artifacts
+        shell: pwsh
+        run: |
+          $artifacts = @(Get-ChildItem -LiteralPath dist -File)
+          $installer = @($artifacts | Where-Object { $_.Name -like '*-installer.exe' })
+          $portable = @($artifacts | Where-Object { $_.Name -like '*-portable.zip' })
+          $checksums = @($artifacts | Where-Object { $_.Name -like '*.sha256' })
+          if ($artifacts.Count -eq 0) { throw 'No files found in dist.' }
+          if ($installer.Count -ne 1) { throw 'Expected exactly one installer in dist.' }
+          if ($portable.Count -ne 1) { throw 'Expected exactly one portable zip in dist.' }
+          if ($checksums.Count -lt 2) { throw 'Expected SHA-256 files for both distributables.' }
+          $artifacts | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Build curated release notes
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "${{ github.event.inputs.tag }}" }
+          if (-not $tag) { throw 'No release tag was provided.' }
+          $version = $tag -replace '^[vV]', ''
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\release-notes.ps1 `
+            -Version $version `
+            -OutFile "$env:RUNNER_TEMP\release-notes.md"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "${{ github.event.inputs.tag }}" }
+          if (-not $tag) { throw 'No release tag was provided.' }
+          if (-not $tag.StartsWith('v')) { $tag = "v$tag" }
+
+          $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          $artifacts = @(Get-ChildItem -LiteralPath dist -File | ForEach-Object { $_.FullName })
+
+          $releaseArgs = @(
+            'release', 'create', $tag,
+            '--title', "ModerPlus $tag",
+            '--notes-file', $notes,
+            '--latest'
+          )
+          if ($env:GITHUB_REF_TYPE -ne 'tag') {
+            $releaseArgs += @('--target', $env:GITHUB_SHA)
+          }
+          $releaseArgs += $artifacts
+
+          & gh @releaseArgs
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed with exit code $LASTEXITCODE" }
